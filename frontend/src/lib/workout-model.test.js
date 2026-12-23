@@ -1,4 +1,4 @@
-import { splitClusterReps, isClusterSet, syncSideAggregate as syncSides } from './workout-model.js'
+import { splitClusterReps, isClusterSet, syncSideAggregate as syncSides } from './workout-model.ts'
 import { describe, it, expect } from 'vitest'
 import {
   phaseForSet, isWarmupRow, modeForSet, modeForEntry,
@@ -7,7 +7,7 @@ import {
   nextDropWeight, nextBurstReps, splitBurstReps,
   isSideSet, makeSideSet, syncSideAggregate, setSideField, toggleSide, WEIGHT_ORIGIN_MANUAL, markWarmupEdited,
   addSideDrop, removeSideDropAt, setSideDropAt, addSideCluster, removeSideClusterAt, setSideClusterAt,
-} from './workout-model.js'
+} from './workout-model.ts'
 
 describe('phaseForSet / isWarmupRow', () => {
   it('reads both the explicit phase and the legacy boolean', () => {
@@ -352,6 +352,14 @@ describe('addSideCluster / removeSideClusterAt / setSideClusterAt', () => {
     expect(s.sides.R.r).toBe(12)
     expect(s.r).toBe(24)                               // aggregate total across both sides
     expect(s.type).toBe('restpause')
+  })
+
+  it('uses the configured mini-set size for a cluster set instead of halving', () => {
+    let s = makeSideSet({ w: 20, r: 8 })               // 4 per side
+    s = addSideCluster(s, 15, 4)
+    expect(s.sides.L.clusters).toEqual([{ r: 4, restSec: 15 }])
+    expect(s.sides.L.r).toBe(8)                        // 4 + 4, not 4 + 2
+    expect(s.sides.R.r).toBe(8)
   })
 
   it('editing one side burst keeps that side reps in step and leaves the other alone', () => {
